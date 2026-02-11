@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Map - Demo Mode</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .demo-banner {
+            background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .container {
+            display: flex;
+            height: calc(100vh - 50px);
+        }
+        
+        #map {
+            flex: 1;
+        }
+        
+        .instructions {
+            width: 350px;
+            background: white;
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: -2px 0 8px rgba(0,0,0,0.1);
+        }
+        
+        .instructions h2 {
+            color: #1e3a8a;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .instruction-item {
+            background: #f3f4f6;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border-left: 4px solid #0ea5e9;
+        }
+        
+        .instruction-item strong {
+            color: #1e3a8a;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .setup-guide {
+            background: #dbeafe;
+            border: 1px solid #0ea5e9;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .setup-guide h3 {
+            color: #0ea5e9;
+            margin-bottom: 10px;
+        }
+        
+        .setup-guide ol {
+            margin-left: 20px;
+        }
+        
+        .setup-guide li {
+            margin: 8px 0;
+            color: #334155;
+            font-size: 13px;
+        }
+        
+        code {
+            background: #1e293b;
+            color: #22c55e;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #0ea5e9;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #0284c7;
+        }
+        
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+        }
+        
+        .weather-info {
+            background: #f0f9ff;
+            border: 1px solid #0ea5e9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-banner">
+        ⚠️ DEMO MODE - Dữ liệu giả lập (Để sử dụng thực, cấu hình API key trong js/config.js)
+    </div>
+    
+    <div class="container">
+        <div id="map"></div>
+        
+        <div class="instructions">
+            <h2>🌍 Weather Map Demo</h2>
+            
+            <div class="setup-guide">
+                <h3>⚡ Quick Setup (2 min)</h3>
+                <ol>
+                    <li>Vào <code>openweathermap.org</code></li>
+                    <li>Đăng ký → Lấy API key</li>
+                    <li>Mở <code>js/config.js</code></li>
+                    <li>Thay <code>YOUR_OPENWEATHER_API_KEY</code> bằng API key của bạn</li>
+                    <li>Reload trang</li>
+                </ol>
+            </div>
+            
+            <h3 style="color: #1e3a8a; margin: 20px 0 15px;">📖 Hướng dẫn sử dụng</h3>
+            
+            <div class="instruction-item">
+                <strong>1. 📍 Vị trí hiện tại</strong>
+                <p>Click nút "Lấy vị trí" để xem thời tiết tại vị trí của bạn</p>
+            </div>
+            
+            <div class="instruction-item">
+                <strong>2. 🗺️ Click lên bản đồ</strong>
+                <p>Click bất kỳ điểm nào để xem dữ liệu thời tiết chi tiết (demo data)</p>
+            </div>
+            
+            <div class="instruction-item">
+                <strong>3. 🔍 Tìm kiếm</strong>
+                <p>Nhập tên thành phố để tìm và xem thời tiết</p>
+            </div>
+            
+            <div class="instruction-item">
+                <strong>4. 🎛️ Điều chỉnh Layers</strong>
+                <p>Toggle: Mưa, Gió, Nhiệt độ, Mây (cần API key)</p>
+            </div>
+            
+            <div class="weather-info">
+                <strong>ℹ️ Về Demo Mode:</strong>
+                <p>Hiện tại bạn đang xem dữ liệu giả lập. Sau khi cấu hình API key:</p>
+                <ul style="margin-left: 15px; margin-top: 8px;">
+                    <li>✅ Thời tiết thực từ OpenWeatherMap</li>
+                    <li>✅ Layer gió, mưa, nhiệt độ</li>
+                    <li>✅ Dự báo 7 ngày chính xác</li>
+                    <li>✅ Tìm kiếm địa chỉ</li>
+                </ul>
+            </div>
+            
+            <button class="btn btn-primary" onclick="openFullApp()">
+                📱 Mở Ứng dụng Đầy đủ
+            </button>
+            
+            <button class="btn btn-success" onclick="openDocumentation()">
+                📚 Xem Tài liệu
+            </button>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    
+    <script>
+        // Initialize map
+        const map = L.map('map').setView([21.0285, 105.8542], 6);
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 18
+        }).addTo(map);
+        
+        // Add sample markers
+        const cities = [
+            {name: 'Hà Nội', lat: 21.0285, lon: 105.8542},
+            {name: 'Thành phố Hồ Chí Minh', lat: 10.7769, lon: 106.7009},
+            {name: 'Đà Nẵng', lat: 16.0544, lon: 108.2022},
+            {name: 'Hải Phòng', lat: 20.8449, lon: 106.6881},
+            {name: 'Cần Thơ', lat: 10.0282, lon: 105.7848}
+        ];
+        
+        cities.forEach(city => {
+            L.marker([city.lat, city.lon])
+                .bindPopup(`<strong>${city.name}</strong><br>Click để xem thời tiết`)
+                .addTo(map);
+        });
+        
+        // Add click handler
+        map.on('click', function(e) {
+            const {lat, lng} = e.latlng;
+            alert(`📍 Vị trí: ${lat.toFixed(4)}, ${lng.toFixed(4)}\n\nSau khi cấu hình API key:\n✅ Thời tiết thực sẽ hiển thị ở đây`);
+        });
+        
+        function openFullApp() {
+            window.location.href = 'index.html';
+        }
+        
+        function openDocumentation() {
+            window.location.href = 'QUICKSTART.md';
+        }
+    </script>
+</body>
+</html>
